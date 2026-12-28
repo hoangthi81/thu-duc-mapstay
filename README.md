@@ -15,13 +15,22 @@ The project brings together three challenges: retrieving relevant listings, comp
 
 The Android prototype uses a mobile-first client and a standards-based spatial service. Geocoding, accessibility and routing are separate external services with distinct responsibilities.
 
-<img src="./architecture.png" alt="Ionic and Leaflet mobile client connects to GeoServer, PostGIS and three external location services." width="760" />
+```mermaid
+flowchart LR
+    M["Ionic / Leaflet<br/>Capacitor GPS"] -->|WFS| G["GeoServer"] --> D[("PostGIS")]
+    M --> S["Location services<br/>Nominatim · ORS · OSRM"]
+```
 
 GeoServer WFS performs feature retrieval using combined CQL conditions, while Leaflet renders returned locations and routes. The course demo accessed a locally hosted GeoServer through an HTTPS tunnel from the Android client. An experimental Flask/PostGIS proximity API was explored separately; it is not the main search path shown above.
 
 ## Product walkthrough: from search origin to a rental decision
 
-<img src="./workflow.png" alt="Four steps from origin selection to directions, with separate circular-buffer and straight-line fallbacks." width="760" />
+```mermaid
+flowchart LR
+    A["Choose origin"] --> B["Search area<br/>+ preferences"]
+    B --> C["Browse rooms"]
+    C --> D["Get directions"]
+```
 
 **Key distinction:** an isochrone describes the area reachable through the road network within a selected distance. A circular buffer represents geometric proximity instead. The fallback keeps a search area available but does not have the same accessibility meaning. Likewise, the dashed straight-line indication is not a navigable route.
 
