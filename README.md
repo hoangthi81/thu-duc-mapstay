@@ -58,6 +58,8 @@ As **team leader**, I coordinated development and the project handoff while dire
 
 ## Technology stack
 
+**Languages:** `TypeScript` · `Python` · `SQL` · `HTML` · `SCSS`
+
 | Area | Technologies |
 | --- | --- |
 | Mobile interface | Ionic, Angular, TypeScript, Capacitor |
