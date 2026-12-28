@@ -10,69 +10,34 @@ Two rooms at the same straight-line distance from a campus can have very differe
 
 The project brings together three challenges: retrieving relevant listings, computing a meaningful search area and keeping mobile map interactions usable when device permissions or external services fail.
 
-| User need | MapStay's approach |
-| :--- | :--- |
-| Find a room near a chosen location | GPS, address search or a manually selected map point. |
-| Search based on travel distance | A driving-distance isochrone rather than relying only on a circular radius. |
-| Match practical preferences | Price, occupancy and amenities combined with spatial filtering. |
-| Understand how to get there | Road-network directions displayed inside the mobile map. |
 
 ## System architecture
 
 The Android prototype uses a mobile-first client and a standards-based spatial service. Geocoding, accessibility and routing are separate external services with distinct responsibilities.
 
-```mermaid
-flowchart TB
-    U["User"] --> APP
-    subgraph CLIENT["Mobile application"]
-        APP["Ionic / Angular and Capacitor"]
-        APP --> MAP["Leaflet map interaction"]
-        APP --> GPS["Native geolocation"]
-        APP --> FILTER["Spatial and attribute filters"]
-    end
-    subgraph DATA["Spatial data services"]
-        GS["GeoServer WFS / CQL"] --> DB[("PostgreSQL / PostGIS")]
-    end
-    subgraph NETWORK["External location services"]
-        N["Nominatim<br/>Address lookup"]
-        ORS["OpenRouteService<br/>Distance isochrone"]
-        OSRM["OSRM<br/>Driving directions"]
-    end
-    APP -->|"Address"| N
-    FILTER -->|"Origin and distance in metres"| ORS
-    FILTER -->|"Polygon or distance + attributes"| GS
-    GS -->|"GeoJSON rooms"| MAP
-    MAP -->|"Selected property and origin"| OSRM
-    OSRM -->|"Route geometry"| MAP
-```
+<img src="./architecture.png" alt="Ionic and Leaflet mobile client connects to GeoServer, PostGIS and three external location services." width="760" />
 
 GeoServer WFS performs feature retrieval using combined CQL conditions, while Leaflet renders returned locations and routes. The course demo accessed a locally hosted GeoServer through an HTTPS tunnel from the Android client. An experimental Flask/PostGIS proximity API was explored separately; it is not the main search path shown above.
 
 ## Product walkthrough: from search origin to a rental decision
 
-```mermaid
-flowchart TD
-    O["Choose origin: GPS, address or map point"] --> P["Set distance and rental preferences"]
-    P --> Q{"Road-network area available?"}
-    Q -->|"Yes"| A["Driving-distance isochrone"]
-    Q -->|"No"| B["Circular distance approximation"]
-    A --> C["Apply spatial and attribute filters"]
-    B --> C
-    C --> D["Display matching rooms and listing details"]
-    D --> E["Select room and request directions"]
-    E --> F{"Route available?"}
-    F -->|"Yes"| G["Road-network route"]
-    F -->|"No"| H["Dashed straight-line approximation"]
-```
+<img src="./workflow.png" alt="Four steps from origin selection to directions, with separate circular-buffer and straight-line fallbacks." width="760" />
 
 **Key distinction:** an isochrone describes the area reachable through the road network within a selected distance. A circular buffer represents geometric proximity instead. The fallback keeps a search area available but does not have the same accessibility meaning. Likewise, the dashed straight-line indication is not a navigable route.
+
+## Data and spatial logic
+
+Room features carry a location and descriptive attributes such as rent, capacity and amenities. Spatial and preference filters are combined before results are mapped. Contact data is not included in this public case study.
+
+- **Network search:** the later implementation requests a driving-distance isochrone, converts its boundary coordinates and creates a simplified polygon for the WFS intersection filter. A client-side point-in-polygon check further filters the returned features. Simplification is an approximation, not a guarantee of exact road-network reachability.
+- **Fallback search:** when the network polygon is unavailable, a distance filter uses the chosen centre and radius in metres.
+- **Directions:** the user's current device location is preferred as the route origin; the selected search marker is used when a device position is unavailable.
 
 ## Technical decisions
 
 | Challenge | Design decision | Practical value |
 | :--- | :--- | :--- |
 | Straight-line distance ignores road connectivity | Request a distance-based OpenRouteService driving isochrone and use its polygon for spatial filtering. | Search results better reflect the modeled road network when the service is available. |
-| Spatial and rental filters must work together | Build combined CQL conditions for attributes and location using intersection or distance. | Users do not have to inspect irrelevant locations one by one. |
 | Browser geolocation was unreliable in the APK | Use Capacitor Geolocation with Android permissions, position watching and recentering. | Makes location interaction suitable for a native mobile build. |
 | Routing control had Android WebView issues | Request OSRM route geometry directly over HTTPS and render it with Leaflet. | Gives the application direct control over route display and map bounds. |
 | External services can fail | Provide a circular search fallback and a visually distinct dashed-line route fallback. | Keeps the interface responsive without presenting approximations as road-network routes. |
@@ -113,6 +78,10 @@ This demonstrates a functional academic workflow, not a production rental market
 | Spatial storage and services | PostgreSQL, PostGIS, GeoServer WFS, CQL, GeoJSON |
 | Location and routing | Capacitor Geolocation, Nominatim, OpenRouteService, OSRM |
 | Additional explored component | Flask and PostGIS proximity API |
+
+## Evidence and scope
+
+Based on the June 2026 course report *Mobile GIS Application for Smart Rental-Room Search*, Chapter 3 (architecture and data), Chapter 4 (application workflow and deployment), and Chapter 5 (individual work and reported outcomes). The design decisions are consistent with the later supplied application snapshot; no independently reproduced accuracy or reliability metric is claimed.
 
 ## Repository access
 
