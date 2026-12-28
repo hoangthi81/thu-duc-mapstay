@@ -1,75 +1,61 @@
 # Thủ Đức MapStay
 
-**Mobile GIS for accessibility-first rental-room discovery.**
+**Mobile GIS for road-network-based rental discovery**
 
 Thủ Đức, Ho Chi Minh City, Vietnam · Academic team project · June 2026
 
 ## Project overview
 
-Two rental rooms may appear equally close to a university on a map, yet take different routes to reach because of the surrounding road network. MapStay brings this difference into the room-search experience by combining **spatial accessibility, rental preferences and mobile navigation**.
+A room within a short straight-line distance of a campus may still be difficult to reach because of the surrounding road network. Thủ Đức MapStay is an Android application prototype designed to make this distinction part of the rental search.
 
-Designed for students, workers and newcomers to Thủ Đức, the Android application lets users select a search origin, define a travel-distance limit, filter room listings by rent, occupancy and amenities, and explore the results directly on a map. A selected room can then be connected to the user's current location through road-network directions.
+The application combines a selectable search location, rental criteria and spatial accessibility analysis. Users can explore rooms within a modeled reachable area, view listing details on the map, and request road-network directions to a selected room. This connects the search for a suitable room with the practical question of how to get there.
 
 ## My contribution
 
-As team leader, I coordinated project development and directly implemented the mobile geospatial interactions.
+**Team leader · Mobile GIS development**
 
-- **Mobile map & positioning:** Developed the Leaflet map, touch rotation, selectable search origin, recentering and reset controls. Integrated Capacitor Geolocation and Android location permissions to support real-device positioning.
-- **Spatial accessibility:** Implemented OpenRouteService driving-distance isochrones, coordinate-order conversion, polygon visualization and a circular search fallback when the service is unavailable.
-- **Navigation:** Integrated OSRM routing directly over HTTPS, rendered route geometry as Leaflet polylines and handled route clearing and failure recovery.
-- **Team coordination:** Coordinated the implementation, testing and presentation of the Android prototype.
+My technical work focused on the spatial interaction of the mobile application, together with coordinating the team's development and demonstration.
+
+- **Map interaction:** Configured Leaflet's mobile map controls, touch rotation, selectable search origin, recentering and route reset.
+- **Device positioning:** Integrated Capacitor Geolocation, Android location permissions and position updates to support GPS-based interaction in the APK.
+- **Accessibility analysis:** Integrated OpenRouteService isochrones, converted coordinate order for polygon visualization and implemented a circular search fallback.
+- **Navigation:** Integrated direct OSRM requests and rendered the returned route as a Leaflet polyline, with route clearing and a dashed-line alternative when routing was unavailable.
 
 ## System architecture
 
-MapStay uses a three-layer architecture: **PostgreSQL/PostGIS** stores room attributes and geometry, **GeoServer** provides spatial services, and the **Ionic/Leaflet** mobile interface manages user interaction.
+The system follows a three-layer architecture: PostgreSQL/PostGIS stores room attributes and geometry; GeoServer publishes spatial features; and the Ionic/Leaflet application handles mobile map interaction.
 
 <p align="center">
-  <img src="architecture.svg" alt="Three-layer MapStay architecture linking PostGIS, GeoServer, the Ionic mobile app, user interaction, map and location services, and external routing APIs." width="850" />
+  <img src="architecture.svg" alt="MapStay architecture showing the PostGIS database, GeoServer, Android mobile application, user, positioning and external mapping services." width="850" />
 </p>
 
-The application requests room features through GeoServer WFS with combined spatial and attribute filters. GeoJSON results are rendered on the map, without connecting the mobile app directly to the database. An HTTPS tunnel connected the Android APK to the local GeoServer during demonstration.
+GeoServer WFS provides the spatial and attribute-filtered listings as GeoJSON. Nominatim, OpenRouteService and OSRM support geocoding, accessibility analysis and routing, respectively. An HTTPS tunnel was used to connect the APK to the local GeoServer during the team's demonstration.
 
-## Accessibility-first search
+## Spatial search and navigation
 
-Instead of relying solely on a radius around a search point, the application estimates a reachable area along the road network. It then combines that area with the user's rental preferences to narrow the available choices.
+The distinction between geometric proximity and network accessibility determines how the application searches for rooms. The selected origin and travel-distance limit define a driving-distance isochrone. Rental attributes are combined with spatial filtering to identify suitable listings.
 
-| Stage | Method | Role in the workflow |
+| Function | Approach | Result or fallback |
 | :--- | :--- | :--- |
-| Select search origin | Map interaction, GPS or Nominatim geocoding | Define where the user wants to search. |
-| Model accessibility | OpenRouteService driving-distance isochrone | Estimate locations reachable within the selected road-network distance. |
-| Find matching rooms | GeoServer WFS, CQL and spatial intersection | Combine the search polygon with rent, occupancy and amenity conditions. |
-| Review room details | Leaflet markers and popups | Explore the resulting room locations and their attributes on the map. |
-| Navigate to a selected room | OSRM route geometry | Calculate directions from the current device location when available. |
+| Location | GPS or manually selected search origin | Search and navigation can use the selected origin when GPS is unavailable. |
+| Search area | ORS driving-distance isochrone | Fall back to a circular proximity search. |
+| Room filtering | GeoServer WFS with CQL spatial and attribute conditions | Display matching room locations and details. |
+| Directions | OSRM road-network route | Display a dashed straight line for orientation. |
 
-The search origin and navigation origin are deliberately distinct. A user can search around a university or workplace, then plan a journey from their actual position when visiting a room.
+The circular fallback represents proximity, while the dashed line represents direction rather than road travel. Keeping these representations distinct is important to the interaction design.
 
-## Mobile interaction & fallback logic
+## Project outcome
 
-The Android deployment introduced challenges beyond developing the web map itself: browser geolocation may not work reliably in an APK, and route controls may behave differently inside an Android WebView.
-
-| Situation | Primary approach | Alternative or recovery |
-| :--- | :--- | :--- |
-| Device positioning | Capacitor Geolocation with Android permissions | Use the selected search origin when device position is unavailable. |
-| Reachable search area | OpenRouteService isochrone | Use a circular buffer as an approximate proximity search. |
-| Route rendering | Direct OSRM HTTPS request and Leaflet polyline | If routing fails, show a dashed straight-line connection for orientation. |
-| Access to local GeoServer from Android | HTTPS connection through ngrok during demonstration | Maintain a stable service URL across network changes. |
-
-A circular buffer is not equivalent to a network isochrone, and a straight line is not a route. Distinct visual representations preserve that distinction while keeping the main interaction usable when external services fail.
-
-## Validation & practical application
-
-The team developed and demonstrated an Android APK with device positioning, selectable search areas, spatial and attribute filtering, room details and route visualization. The combination of network-based accessibility and mobile map interaction supports more informed rental decisions than an address list or straight-line search alone.
-
-MapStay is an academic prototype. Reachability and routes are modeled estimates, and a practical deployment would require up-to-date rental listings and additional service and data-quality validation.
+The team packaged the prototype as an Android APK, integrating location-aware search, rental filters, listing details and route visualization in one mobile workflow.
 
 ## Technology stack
 
 | Layer | Technologies |
 | :--- | :--- |
-| Mobile application | Ionic, Angular, Capacitor, Android Studio |
-| Interactive maps | Leaflet, OpenStreetMap |
-| Spatial storage & services | PostgreSQL, PostGIS, GeoServer WFS, CQL, GeoJSON |
-| Accessibility & routing | Nominatim, OpenRouteService, OSRM, Capacitor Geolocation |
-| Deployment | HTTPS, ngrok |
+| Mobile app | Ionic, Angular, Capacitor, Android Studio |
+| Map & location | Leaflet, OpenStreetMap, Capacitor Geolocation, Nominatim |
+| Spatial services | GeoServer, WFS, CQL, GeoJSON |
+| Spatial database | PostgreSQL, PostGIS |
+| Accessibility & routing | OpenRouteService, OSRM |
 
-**Languages:** TypeScript · JavaScript · SQL · HTML · SCSS · Python (prototyped proximity API)
+**Languages:** TypeScript · JavaScript · SQL · HTML · SCSS
