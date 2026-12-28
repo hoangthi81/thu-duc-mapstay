@@ -5,13 +5,13 @@
 Thủ Đức, Ho Chi Minh City · Academic team project · June 2026  
 My role: **Team leader and mobile geospatial interaction development**
 
-## Why this project matters
+## Beyond straight-line distance
 
-Imagine two rooms that are equally close to a campus on a map. One may be directly accessible, while the other requires a long detour along connecting roads. A straight-line radius treats them similarly.
+Two rooms can be equally close to a campus on a map, yet have different travel distances when roads and connecting streets are taken into account. A circular search area does not capture this difference.
 
 MapStay was designed around this difference between geographic proximity and road-network access. The Android prototype combines rental preferences, location-aware search and road-based directions so users can explore rooms according to their practical travel needs, rather than browsing a list of addresses alone.
 
-## What makes it different
+## Accessibility-first search
 
 - **Accessibility as a search criterion.** MapStay uses a driving-distance isochrone to estimate a reachable area, then combines the spatial boundary with room attributes such as rent, occupancy and amenities.
 - **Search and navigation in one interaction.** The chosen search origin defines the discovery area. The device's current location, when available, can then be used for directions to a selected room.
@@ -21,7 +21,7 @@ MapStay was designed around this difference between geographic proximity and roa
 
 As team leader, I coordinated the team’s work and directly developed the mobile map, positioning, accessibility and route interactions. In particular, I addressed two Android-specific issues identified during development.
 
-| Challenge I addressed | What I implemented | Why it mattered |
+| Challenge I addressed | What I implemented | Application outcome |
 | :--- | :--- | :--- |
 | Browser geolocation did not work reliably in the APK | Integrated Capacitor Geolocation, Android location permissions, position watching and recentering. | Connects the map to the user's actual device location. |
 | A circular search cannot represent road connectivity | Integrated OpenRouteService driving-distance polygons, coordinate-order conversion and a circular fallback. | Supports a modeled network-reach search rather than geometric proximity alone. |
@@ -51,13 +51,13 @@ flowchart LR
 
 The user selects an origin, sets a travel distance and rental preferences, views matching room features and requests directions to a selected room.
 
-**Under the hood:** the later implementation requests a driving-distance isochrone, converts the boundary for visualization and uses a simplified polygon in a WFS intersection query, combined with rental attributes. A point-in-polygon check further filters returned room locations. Simplification approximates the boundary; it does not guarantee exact real-world accessibility. When the polygon is unavailable, the distance filter uses the selected centre and radius in metres.
+**Spatial filtering:** the later implementation requests a driving-distance isochrone, converts the boundary for visualization and uses a simplified polygon in a WFS intersection query, combined with rental attributes. A point-in-polygon check further filters returned room locations. Simplification approximates the boundary; it does not guarantee exact real-world accessibility. When the polygon is unavailable, the distance filter uses the selected centre and radius in metres.
 
 ## Results and validation
 
 The course report documents the Android prototype's map rotation, search-origin selection, device-position permissions and recentering, spatial and attribute-filtering workflow, listing details, route visualization and fallback behaviors.
 
-**What this demonstrates:** applying spatial analysis to a familiar daily decision and integrating it with real mobile constraints, including permissions, coordinate handling and unreliable external services.
+The prototype integrates spatial analysis with mobile interaction, including device positioning, road-network search and explicit recovery behavior when external services are unavailable.
 
 This is not a live rental marketplace or an independently validated travel-distance model. Listing freshness, data privacy, service availability and accessibility estimates would need further verification before production use. The earlier private source archive is not claimed to reproduce every feature in the later classroom demonstration.
 
