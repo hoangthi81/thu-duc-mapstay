@@ -1,19 +1,36 @@
 # Thủ Đức MapStay
-**A location-aware mobile GIS for finding rental rooms beyond straight-line distance**
+
+**Find a room by road-network accessibility, not just distance on a map.**
 
 Thủ Đức, Ho Chi Minh City · Academic team project · June 2026  
 My role: **Team leader and mobile geospatial interaction development**
 
-## Project insight
+## Why this project matters
 
-Two rooms at the same straight-line distance from a campus can have very different travel distances because of the road network. MapStay connects rental attributes with location, accessibility and route visualization so users can make a more informed choice from a single map-based mobile interface.
+Imagine two rooms that are equally close to a campus on a map. One may be directly accessible, while the other requires a long detour along connecting roads. A straight-line radius treats them similarly.
 
-The project brings together three challenges: retrieving relevant listings, computing a meaningful search area and keeping mobile map interactions usable when device permissions or external services fail.
+MapStay was designed around this difference between geographic proximity and road-network access. The Android prototype combines rental preferences, location-aware search and road-based directions so users can explore rooms according to their practical travel needs, rather than browsing a list of addresses alone.
 
+## What makes it different
+
+- **Accessibility as a search criterion.** MapStay uses a driving-distance isochrone to estimate a reachable area, then combines the spatial boundary with room attributes such as rent, occupancy and amenities.
+- **Search and navigation in one interaction.** The chosen search origin defines the discovery area. The device's current location, when available, can then be used for directions to a selected room.
+- **Graceful service failure.** When the accessibility service is unavailable, a circular buffer keeps proximity search available. When routing fails, a dashed straight line provides approximate orientation, visually distinct from a road route. The two approximations have different meanings and are not presented as equivalent to the main result.
+
+## My contribution
+
+As team leader, I coordinated the team’s work and directly developed the mobile map, positioning, accessibility and route interactions. In particular, I addressed two Android-specific issues identified during development.
+
+| Challenge I addressed | What I implemented | Why it mattered |
+| :--- | :--- | :--- |
+| Browser geolocation did not work reliably in the APK | Integrated Capacitor Geolocation, Android location permissions, position watching and recentering. | Connects the map to the user's actual device location. |
+| A circular search cannot represent road connectivity | Integrated OpenRouteService driving-distance polygons, coordinate-order conversion and a circular fallback. | Supports a modeled network-reach search rather than geometric proximity alone. |
+| Routing controls encountered Android WebView issues | Requested OSRM route geometry directly over HTTPS and rendered it as Leaflet polylines, with route clearing and error recovery. | Gives the application control over the display and makes failures less disruptive. |
+| Mobile workflows needed consistent interaction and presentation | Configured touch rotation, selectable origin and reset controls; coordinated reports, slides and the demonstration. | Connects the technical components into a coherent user workflow. |
 
 ## System architecture
 
-The Android prototype uses a mobile-first client and a standards-based spatial service. Geocoding, accessibility and routing are separate external services with distinct responsibilities.
+The mobile app integrates a standards-based spatial data service and separate external services for geocoding, accessibility and directions.
 
 ```mermaid
 flowchart LR
@@ -21,9 +38,9 @@ flowchart LR
     M --> S["Location services<br/>Nominatim · ORS · OSRM"]
 ```
 
-GeoServer WFS performs feature retrieval using combined CQL conditions, while Leaflet renders returned locations and routes. The course demo accessed a locally hosted GeoServer through an HTTPS tunnel from the Android client. An experimental Flask/PostGIS proximity API was explored separately; it is not the main search path shown above.
+GeoServer WFS retrieves features with combined CQL conditions, and Leaflet renders returned locations and route geometry. The classroom Android demonstration accessed a locally hosted GeoServer through an HTTPS tunnel. An experimental Flask/PostGIS proximity API was explored separately; it is not the main search path.
 
-## Product walkthrough: from search origin to a rental decision
+## From search origin to rental decision
 
 ```mermaid
 flowchart LR
@@ -32,49 +49,17 @@ flowchart LR
     C --> D["Get directions"]
 ```
 
-**Key distinction:** an isochrone describes the area reachable through the road network within a selected distance. A circular buffer represents geometric proximity instead. The fallback keeps a search area available but does not have the same accessibility meaning. Likewise, the dashed straight-line indication is not a navigable route.
+The user selects an origin, sets a travel distance and rental preferences, views matching room features and requests directions to a selected room.
 
-## Data and spatial logic
-
-Room features carry a location and descriptive attributes such as rent, capacity and amenities. Spatial and preference filters are combined before results are mapped. Contact data is not included in this public case study.
-
-- **Network search:** the later implementation requests a driving-distance isochrone, converts its boundary coordinates and creates a simplified polygon for the WFS intersection filter. A client-side point-in-polygon check further filters the returned features. Simplification is an approximation, not a guarantee of exact road-network reachability.
-- **Fallback search:** when the network polygon is unavailable, a distance filter uses the chosen centre and radius in metres.
-- **Directions:** the user's current device location is preferred as the route origin; the selected search marker is used when a device position is unavailable.
-
-## Technical decisions
-
-| Challenge | Design decision | Practical value |
-| :--- | :--- | :--- |
-| Straight-line distance ignores road connectivity | Request a distance-based OpenRouteService driving isochrone and use its polygon for spatial filtering. | Search results better reflect the modeled road network when the service is available. |
-| Browser geolocation was unreliable in the APK | Use Capacitor Geolocation with Android permissions, position watching and recentering. | Makes location interaction suitable for a native mobile build. |
-| Routing control had Android WebView issues | Request OSRM route geometry directly over HTTPS and render it with Leaflet. | Gives the application direct control over route display and map bounds. |
-| External services can fail | Provide a circular search fallback and a visually distinct dashed-line route fallback. | Keeps the interface responsive without presenting approximations as road-network routes. |
-
-## My contribution
-
-As team leader, I coordinated the project while directly developing the map interaction and mobile location workflows.
-
-**Mobile map and positioning.** I configured the Leaflet interface, touch rotation, selectable search origin and map reset controls. I integrated native geolocation permission handling, real-time location updates and recentering for Android.
-
-**Accessibility modeling.** I implemented the OpenRouteService isochrone request, converted returned polygon coordinates into the order expected by Leaflet and added the circular buffer fallback.
-
-**Navigation and resilience.** After encountering routing-control issues in Android WebView, I used the OSRM service directly, converted route geometry into map polylines, managed route removal and bounds, and added a dashed-line fallback for failed requests.
-
-**Project coordination.** I aligned the team report, slides and presentation with the documented application flow, and coordinated the final demonstration.
+**Under the hood:** the later implementation requests a driving-distance isochrone, converts the boundary for visualization and uses a simplified polygon in a WFS intersection query, combined with rental attributes. A point-in-polygon check further filters returned room locations. Simplification approximates the boundary; it does not guarantee exact real-world accessibility. When the polygon is unavailable, the distance filter uses the selected centre and radius in metres.
 
 ## Results and validation
 
-The course report records an Android prototype that combined spatial search, listing details, live device position and routing in a single map interface.
+The course report documents the Android prototype's map rotation, search-origin selection, device-position permissions and recentering, spatial and attribute-filtering workflow, listing details, route visualization and fallback behaviors.
 
-| Validation area | Reported evidence |
-| :--- | :--- |
-| Mobile interaction | Map rotation, search-point selection, location permission and recentering implemented. |
-| Spatial search | Isochrone and circular fallback workflows connected to location and attribute filtering. |
-| Results interface | Markers, listing details and route visualizations documented. |
-| Recovery behavior | Direct OSRM integration, dashed-line fallback, route clearing and map reset documented. |
+**What this demonstrates:** applying spatial analysis to a familiar daily decision and integrating it with real mobile constraints, including permissions, coordinate handling and unreliable external services.
 
-This demonstrates a functional academic workflow, not a production rental marketplace. Listing freshness, real-world access estimates, service availability and verified accuracy need further evaluation. The earlier private source archive is not claimed to reproduce every feature of the later documented classroom demo.
+This is not a live rental marketplace or an independently validated travel-distance model. Listing freshness, data privacy, service availability and accessibility estimates would need further verification before production use. The earlier private source archive is not claimed to reproduce every feature in the later classroom demonstration.
 
 ## Technology stack
 
@@ -90,8 +75,8 @@ This demonstrates a functional academic workflow, not a production rental market
 
 ## Evidence and scope
 
-Based on the June 2026 course report *Mobile GIS Application for Smart Rental-Room Search*, Chapter 3 (architecture and data), Chapter 4 (application workflow and deployment), and Chapter 5 (individual work and reported outcomes). The design decisions are consistent with the later supplied application snapshot; no independently reproduced accuracy or reliability metric is claimed.
+Based on the June 2026 course report *Mobile GIS Application for Smart Rental-Room Search*, Chapters 3–4 (architecture, workflow and deployment) and Chapter 5 (individual work and reported outcomes), together with the later supplied application snapshot. No independently reproduced accuracy or reliability metric is claimed.
 
 ## Repository access
 
-This repository is a public project case study. Application source, private rental records, service configuration and credentials are not published here.
+This public case study documents the project and my contribution. Application source, private rental records, service configuration and credentials are kept private.
