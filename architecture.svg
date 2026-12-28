@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 336" width="1120" height="336" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">MapStay three-layer architecture</title><desc id="desc">PostgreSQL and PostGIS communicate with GeoServer. Its WFS returns GeoJSON to the Ionic mobile app, which displays results to the user and calls location and road-network APIs. The APK connects via an HTTPS tunnel during demonstration.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#236785"/></marker></defs>
+<rect width="1120" height="336" rx="10" fill="#f0f6f8"/>
+<path d="M240 108H294" stroke="#236785" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M514 108H656" stroke="#236785" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M904 108H966" stroke="#236785" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M780 199V160" stroke="#236785" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M780 199H622V228" stroke="#236785" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M780 199H934V228" stroke="#236785" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="20" y="55" width="220" height="103" rx="12" fill="#ffffff" stroke="#c6d8e3" stroke-width="1.8"/>
+<path d="M32 55 H228 Q240 55 240 67 V97 H20 V67 Q20 55 32 55Z" fill="#153248"/>
+<text x="130.0" y="82" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Database</text>
+<text x="130.0" y="120" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">PostgreSQL / PostGIS</text>
+<text x="130.0" y="139" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">Room records &amp; geometry</text>
+<rect x="296" y="55" width="218" height="103" rx="12" fill="#ffffff" stroke="#c6d8e3" stroke-width="1.8"/>
+<path d="M308 55 H502 Q514 55 514 67 V97 H296 V67 Q296 55 308 55Z" fill="#24749a"/>
+<text x="405.0" y="82" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Map server</text>
+<text x="405.0" y="120" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">GeoServer</text>
+<text x="405.0" y="139" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">Spatial &amp; attribute filtering</text>
+<rect x="660" y="55" width="244" height="103" rx="12" fill="#ffffff" stroke="#c6d8e3" stroke-width="1.8"/>
+<path d="M672 55 H892 Q904 55 904 67 V97 H660 V67 Q660 55 672 55Z" fill="#268e97"/>
+<text x="782.0" y="82" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Mobile app</text>
+<text x="782.0" y="120" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">Ionic / Angular / Leaflet</text>
+<text x="782.0" y="139" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">Android APK via Capacitor</text>
+<rect x="968" y="55" width="132" height="103" rx="12" fill="#ffffff" stroke="#c6d8e3" stroke-width="1.8"/>
+<path d="M980 55 H1088 Q1100 55 1100 67 V97 H968 V67 Q968 55 980 55Z" fill="#f4b024"/>
+<text x="1034.0" y="82" font-size="20" font-weight="700" fill="#132b3d" text-anchor="middle">User</text>
+<text x="1034.0" y="120" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">Search &amp; filter</text>
+<text x="1034.0" y="139" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">Inspect routes</text>
+<rect x="236" y="23" width="116" height="24" rx="12" fill="#e1eef5" stroke="#b3cdda"/>
+<text x="294.0" y="39" font-size="12.7" font-weight="600" fill="#214d65" text-anchor="middle">Spatial query</text>
+<rect x="527" y="65" width="122" height="24" rx="12" fill="#e1eef5" stroke="#b3cdda"/>
+<text x="588.0" y="81" font-size="12.7" font-weight="600" fill="#214d65" text-anchor="middle">WFS / GeoJSON</text>
+<rect x="527" y="127" width="122" height="24" rx="12" fill="#e1eef5" stroke="#b3cdda"/>
+<text x="588.0" y="143" font-size="12.7" font-weight="600" fill="#214d65" text-anchor="middle">HTTPS tunnel</text>
+<rect x="476" y="230" width="292" height="89" rx="12" fill="#ffffff" stroke="#c6d8e3" stroke-width="1.8"/>
+<path d="M488 230 H756 Q768 230 768 242 V272 H476 V242 Q476 230 488 230Z" fill="#268e97"/>
+<text x="622.0" y="257" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Map &amp; positioning</text>
+<text x="622.0" y="295" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">OpenStreetMap · Capacitor GPS</text>
+<rect x="788" y="230" width="292" height="89" rx="12" fill="#ffffff" stroke="#c6d8e3" stroke-width="1.8"/>
+<path d="M800 230 H1068 Q1080 230 1080 242 V272 H788 V242 Q788 230 800 230Z" fill="#24749a"/>
+<text x="934.0" y="257" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">External APIs</text>
+<text x="934.0" y="295" font-size="15" font-weight="400" fill="#153248" text-anchor="middle">Nominatim · ORS · OSRM</text>
+</svg>
