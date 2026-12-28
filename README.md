@@ -8,7 +8,7 @@ Thủ Đức, Ho Chi Minh City, Vietnam · Academic team project · June 2026
 
 A room within a short straight-line distance of a campus may still be difficult to reach because of the surrounding road network. Thủ Đức MapStay is an Android application prototype designed to make this distinction part of the rental search.
 
-The application combines a selectable search location, rental criteria and spatial accessibility analysis. Users can explore rooms within a modeled reachable area, view listing details on the map, and request road-network directions to a selected room. This connects the search for a suitable room with the practical question of how to get there.
+The application combines a selectable search location, filters for rent, occupancy and amenities, and spatial accessibility analysis. Users can explore rooms within a modeled reachable area, view listing details on the map, and request road-network directions to a selected room. This connects the search for a suitable room with the practical question of how to get there.
 
 ## My contribution
 
@@ -33,7 +33,7 @@ GeoServer WFS provides the spatial and attribute-filtered listings as GeoJSON. N
 
 ## Spatial search and navigation
 
-The distinction between geometric proximity and network accessibility determines how the application searches for rooms. The selected origin and travel-distance limit define a driving-distance isochrone. Rental attributes are combined with spatial filtering to identify suitable listings.
+The distinction between geometric proximity and network accessibility determines how the application searches for rooms. The selected origin and travel-distance limit define a driving-distance isochrone. Rental attributes are combined with spatial filtering to identify suitable listings. A user can search around a chosen campus or workplace, then use their current device location for directions when GPS is available.
 
 | Function | Approach | Result or fallback |
 | :--- | :--- | :--- |
