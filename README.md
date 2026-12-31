@@ -50,6 +50,14 @@ The team packaged the prototype as an Android APK, integrating location-aware se
 
 The recovered final-submission Ionic/Angular web source was independently rebuilt after removal of the original service credentials and private endpoint. This verifies the web build; GPS behavior, the Android package and live GeoServer integration require the original authorized services for end-to-end verification.
 
+## Application preview
+
+<p align="center">
+  <img src="mapstay-application-preview.png" alt="Actual local MapStay application displaying its rental filters, selected search location and circular proximity fallback on an OpenStreetMap basemap." width="860" />
+</p>
+
+*Local browser run of the final application: circular proximity fallback with the original GeoServer and ORS services unconfigured. No rental listings or network routes are presented. Basemap © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).*
+
 ## Technology stack
 
 | Layer | Technologies |
@@ -60,4 +68,5 @@ The recovered final-submission Ionic/Angular web source was independently rebuil
 | Spatial database | PostgreSQL, PostGIS |
 | Accessibility & routing | OpenRouteService, OSRM |
 | Languages | TypeScript, JavaScript, SQL, HTML, SCSS |
+
 
