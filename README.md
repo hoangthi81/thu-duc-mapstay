@@ -48,6 +48,8 @@ The circular fallback represents proximity, while the dashed line represents dir
 
 The team packaged the prototype as an Android APK, integrating location-aware search, rental filters, listing details and route visualization in one mobile workflow. By combining room attributes with a reachable-area search, MapStay helps users narrow the search according to their daily travel needs rather than distance on the map alone. When network services are unavailable, the fallback remains explicitly a proximity or orientation aid, not a guarantee of travel accessibility.
 
+The recovered final-submission Ionic/Angular web source was independently rebuilt after removal of the original service credentials and private endpoint. This verifies the web build; GPS behavior, the Android package and live GeoServer integration require the original authorized services for end-to-end verification.
+
 ## Technology stack
 
 | Layer | Technologies |
@@ -58,3 +60,4 @@ The team packaged the prototype as an Android APK, integrating location-aware se
 | Spatial database | PostgreSQL, PostGIS |
 | Accessibility & routing | OpenRouteService, OSRM |
 | Languages | TypeScript, JavaScript, SQL, HTML, SCSS |
+
